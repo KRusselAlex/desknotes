@@ -79,3 +79,59 @@ export function paragraphs(a: App): Promise<string[]> {
     a.session.execute<string[] | null>("const e = document.querySelector('.ProseMirror'); return e && [...e.children].map(p => p.textContent)"),
   );
 }
+
+/** Opens the note's "More" menu and picks the item whose text starts with `item`. */
+export async function noteMenu(a: App, item: string): Promise<void> {
+  await a.session.click(await a.session.find('button[aria-label="More"]'));
+  const entry = await waitFor(`the menu item "${item}"`, () =>
+    a.session.execute<Element | null>(
+      "return [...document.querySelectorAll('[role^=menuitem]')].find(e => e.textContent.trim().startsWith(arguments[0])) || null",
+      item,
+    ),
+  );
+  await a.session.click(entry);
+}
+
+/** The first element matching `css` whose accessible name or text starts with `name`. */
+export function named(a: App, css: string, name: string): Promise<Element> {
+  return waitFor(`${css} "${name}"`, () =>
+    a.session.execute<Element | null>(
+      `return [...document.querySelectorAll(arguments[0])]
+         .find(e => (e.getAttribute('aria-label') || e.textContent).trim().startsWith(arguments[1])) || null`,
+      css,
+      name,
+    ),
+  );
+}
+
+export async function clickNamed(a: App, css: string, name: string): Promise<void> {
+  await a.session.click(await named(a, css, name));
+}
+
+/** Picks an item of the manager's own menu ("Settings…", "Lock now"). */
+export async function managerMenu(a: App, item: string): Promise<void> {
+  await a.manager();
+  await a.session.click(await a.session.find('button[aria-label="Menu"]'));
+  await clickNamed(a, "[role^=menuitem]", item);
+}
+
+/** Opens Settings from the manager's menu, at `section`, and switches to it. */
+export async function openSettings(a: App, section: string): Promise<void> {
+  await managerMenu(a, "Settings");
+  await a.switchToLabel("settings");
+  await clickNamed(a, ".dn-settings-nav button", section);
+  await waitFor(`the ${section} page`, () =>
+    a.session.execute<boolean>("return document.querySelector('.dn-settings-pane h1')?.textContent === arguments[0]", section),
+  );
+}
+
+/** Whether the switch `label` is on. */
+export async function switchIsOn(a: App, label: string): Promise<boolean> {
+  return a.session.execute<boolean>("return arguments[0].getAttribute('aria-checked') === 'true'", await named(a, "[role=switch]", label));
+}
+
+/** Clicks the switch `label` and waits until it is `on`. */
+export async function flipSwitch(a: App, label: string, on: boolean): Promise<void> {
+  await clickNamed(a, "[role=switch]", label);
+  await waitFor(`"${label}" ${on ? "on" : "off"}`, async () => (await switchIsOn(a, label)) === on);
+}

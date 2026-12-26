@@ -174,3 +174,81 @@ the private bus and in the test app. Fixed after the review:
 | GNOME's own banners and buttons | Drawn by GNOME; the stand-in records what is sent |
 | "Private note" while locked | The privacy-lock suite |
 | Snooze "1 h" and "Tomorrow", repeats, time-zone and sleep changes | Unit tests in `src-tauri/src/reminders.rs` and the core |
+
+# DES-6 — end-to-end tests: privacy lock and settings
+
+Date: 2026-12-26 · Branch: `test/des-6-e2e-privacy-settings` · Jira: DES-6
+
+Same isolation as above. Builds: release and debug (frontend embedded) of `main` at 427cc13,
+with no app changes.
+
+## What the suites cover
+
+`tests/e2e/privacy.e2e.ts`, four tests:
+
+1. A PIN is set in Settings, a note is made private with a label, and "Lock now" is chosen.
+   The note's text is then in no page, window title or search result, and in no answer of
+   `get_note`, `list_notes` or `list_reminders` (the same calls do return it before the
+   lock). A wrong PIN says so. After a restart the note is locked again, and the PIN opens it.
+2. Four wrong PINs only say so; the fifth brings a 30 s wait. After a restart the wait still
+   runs and even the right PIN is refused. When it ends, the right PIN opens the note.
+3. The recovery code, typed in lower case without dashes, leads to choosing a new PIN and
+   gives a new code. The old PIN is then wrong and the new one opens the note.
+4. The reminder of a locked note arrives as "Private note", with none of the note's text.
+
+`tests/e2e/settings.e2e.ts`, four tests:
+
+1. High contrast and Compact reach an open note at once, are kept after a restart, and are
+   undone by "Reset appearance".
+2. A new note gets the colour chosen in General. "Launch at login" adds and removes
+   `DeskNotes.desktop` in the scratch autostart folder.
+3. With its rule on, a checklist is marked done when its last item is ticked, not before,
+   and the note moves to Completed.
+4. With notes 31 and 29 days in the trash, "Empty old trash" announces one note. Cancel
+   deletes nothing and leaves the rule off. "Turn on" deletes only the older note.
+
+## Mutation checks
+
+Eight bugs were built into one debug app, one per test, then reverted. All eight tests
+failed, each at the check meant for its bug.
+
+| Mutation | Caught by |
+|---|---|
+| Search matches a locked note on its text | Privacy 1: the list was not empty |
+| The wrong-PIN wait is forgotten at start | Privacy 2: no wait after the restart |
+| A new PIN does not replace the old one | Privacy 3: the old PIN was not refused |
+| A locked note's reminder shows its title | Privacy 4: "Clinic appointment" |
+| Windows are not told of an appearance change | Settings 1: the open note did not change |
+| New notes ignore the chosen colour | Settings 2: "Lemon" instead of "Sky" |
+| One ticked item marks the checklist done | Settings 3: the strip showed too early |
+| Old trash is emptied two days early | Settings 4: the dialog's count was wrong |
+
+## Found while testing
+
+- **The private label lost its first letter ("hursday")** in about one run in six. The label
+  dialog focuses its field and selects the text one frame after it opens. WebDriver typed
+  before that, so its first letter was selected and replaced. Too fast for a person, so the
+  app is unchanged; the test waits until the dialog has given the field the focus.
+- **A hover needs the pointer to move.** When a row slides under a pointer that is already
+  there, its hover buttons do not appear. The trash test uses the note's own menu.
+
+## Runs
+
+| Check | Result |
+|---|---|
+| Debug build (what CI runs), whole e2e suite | 13 of 13 passed (365 s) |
+| Release build, whole suite, before the label fix | 12 of 13: the label problem above |
+| Release build, privacy test 3 repeated after the fix | 51 of 52 passed |
+
+The one failure in the repeats was at launch: tauri-driver never answered within 20 s, before
+any DeskNotes check. Its log was not kept, and 32 further runs did not show it again. **Not
+explained.** If CI reports "Timed out waiting for tauri-driver to start DeskNotes", start here.
+
+## Not covered
+
+| Item | Why |
+|---|---|
+| Forgotten PIN through the computer password | Opens the system's own dialog |
+| Locking on sleep, screen lock and inactivity | Needs the real session, or a minute without input; owner checks and unit tests |
+| Backup export and restore | They use the system file dialog, which WebDriver cannot drive |
+| Show / hide all shortcut | Needs GNOME |
