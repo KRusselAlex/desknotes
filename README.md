@@ -7,6 +7,10 @@
 Lightweight, private sticky notes for the Linux desktop. Built with Tauri 2, React and
 SQLite. Free, open source (MIT), offline, no account, no telemetry.
 
+![DeskNotes: the manager window beside four coloured notes, one of them locked](docs/images/overview.png)
+
+**New here? Read the [user guide](docs/user-guide.md).**
+
 > **Status: version 0.3.0-beta.2, a beta of Milestones 3 and 4** (note customization,
 > private notes with a PIN, images, reminders, done notes and automation rules). The last
 > stable release is 0.2.0, Milestone 2 (desktop reliability), verified on Ubuntu 24.04
@@ -14,15 +18,31 @@ SQLite. Free, open source (MIT), offline, no account, no telemetry.
 > `.deb` package; see [CHANGELOG.md](CHANGELOG.md). Ubuntu is the first target. Windows
 > and macOS are planned; they are not claimed as supported until they are built and tested.
 
-## Planned features
+## Features
+
+Features marked * are in the 0.3.0 beta, not in 0.2.0.
 
 - Notes as independent floating windows that keep their place and size across restarts.
-- Rich text: bold, italic, underline, strike, headings, lists, checklists, links.
-- Per-note colours and typography, high-contrast option.
+- Rich text: bold, italic, underline, strike, headings, lists, checklists, links and images*.
+- Eight note colours; fonts, sizes and transparency per note*; high-contrast option*.
 - Note manager with search, archive and trash (recoverable deletion).
-- Privacy lock with a PIN (Argon2id hash, throttled attempts).
-- Reminders with local desktop notifications.
+- Private notes behind a PIN*. The lock hides notes on screen; it does not encrypt the file.
+- Reminders with local desktop notifications*.
+- Done notes, and small automation rules that are off until you turn them on*.
 - Backup and restore. All data stays on your computer.
+
+## Screenshots
+
+| Write | Remind | Lock |
+|:---:|:---:|:---:|
+| <img src="docs/images/note-editing.png" width="260" alt="Editing a note with the formatting bar"> | <img src="docs/images/note-reminder.png" width="260" alt="Setting a reminder on a note"> | <img src="docs/images/note-locked.png" width="260" alt="A locked private note asking for the PIN"> |
+
+| Find every note | Automate, if you want to |
+|:---:|:---:|
+| <img src="docs/images/manager.png" width="390" alt="The manager listing seven notes"> | <img src="docs/images/settings-automations.png" width="390" alt="The four automation rules in Settings"> |
+
+The pictures show 0.3.0 with example notes. The [user guide](docs/user-guide.md) explains
+each feature.
 
 How DeskNotes is built today, and what every feature does, is in
 [docs/architecture.md](docs/architecture.md). The original Milestone 0 design and
