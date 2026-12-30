@@ -87,8 +87,9 @@
 .dn-search input::placeholder {
   color: var(--dn-app-muted);
 }
+/* WebKitGTK still draws its own clear icon with appearance: none; ours is .dn-search-clear. */
 .dn-search input::-webkit-search-cancel-button {
-  -webkit-appearance: none;
+  display: none;
 }
 .dn-search-clear {
   width: 26px;
