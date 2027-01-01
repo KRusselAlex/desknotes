@@ -11,6 +11,7 @@ All notable changes are documented here. The format follows
   today but different summer-time dates (for example London to Abidjan in winter).
 - On desktops that keep a clicked notification on screen, a reminder notification you
   clicked is now still taken away when the privacy lock engages or the reminder changes.
+- The manager's search box showed two clear buttons while searching; now there is one.
 
 ## [0.3.0] — 2026-11-11 — Milestones 3 and 4: customization, privacy and reminders
 
