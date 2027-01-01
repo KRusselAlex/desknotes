@@ -993,7 +993,7 @@ real-app check are.
   - Saving is proved through the manager's search, which reads the database.
   - Window titles are read from X11, as other programs see them.
   - Reminders (`reminders.e2e.ts`) run on the real clock, so each test waits for the
-    next minute (the suite takes about 2 minutes).
+    next minute (those tests take about 2 minutes).
     - `tests/e2e/notifications.py` stands in for the desktop's notification service
       on the private bus. It records each notification DeskNotes sends and clicks its
       buttons (`ActionInvoked`, then `NotificationClosed`, as GNOME does).
@@ -1005,6 +1005,17 @@ real-app check are.
       buttons; a click opens the hidden note; "10 min" and "Dismiss" act on the
       reminder; seven reminders missed while closed come as five plus "2 more
       reminders", whose click shows the manager.
+  - The privacy lock (`privacy.e2e.ts`) is set up from Settings, with the recovery code as
+    the way back. "Use my computer password" is never chosen: it opens a system dialog.
+    - What the tests check: a locked note's text is in no window, no window title, no
+      search result and no answer of `get_note`, `list_notes` or `list_reminders`; notes
+      are locked again at start; the fifth wrong PIN brings a wait that outlasts a
+      restart; the recovery code leads to a new PIN and the old one stops working; a
+      locked note's reminder says "Private note".
+  - Settings (`settings.e2e.ts`): Appearance reaches open notes and is kept, the colour for
+    new notes, launch at login (in the scratch config folder), the checklist rule, and
+    "Empty old trash" (Cancel, then Turn on). That last test dates two trashed notes 31 and
+    29 days back in its scratch database while DeskNotes is closed.
   - WebDriver drives the webviews only. The tray, GNOME's notification banners, dragging a window
     by its header and the keyboard layout stay with `scripts/verify/` and manual checks.
     The test app still reaches the real system bus: logind for sleep, and the screen-lock

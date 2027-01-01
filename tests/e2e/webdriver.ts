@@ -105,6 +105,22 @@ export class Session {
     return this.call("POST", `/element/${el[ELEMENT_KEY]}/value`, { text });
   }
 
+  /** Presses keys in the focused window, for screens that listen without a text field (the PIN). */
+  press(keys: string): Promise<void> {
+    return this.call("POST", "/actions", {
+      actions: [
+        {
+          type: "key",
+          id: "keyboard",
+          actions: [...keys].flatMap((value) => [
+            { type: "keyDown", value },
+            { type: "keyUp", value },
+          ]),
+        },
+      ],
+    });
+  }
+
   text(el: Element): Promise<string> {
     return this.call("GET", `/element/${el[ELEMENT_KEY]}/text`);
   }
